@@ -11,10 +11,10 @@ app.disable('x-powered-by');
 app.use(express.static('public'));
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
-const history = [];            // last 50 messages, memory only
-const users = new Map();       // socket.id -> { name, admin }
-const mutedNames = new Set();  // lowercase names
-const bannedWords = new Set(); // words blocked for everyone
+const history = [];
+const users = new Map();
+const mutedNames = new Set();
+const bannedWords = new Set();
 
 function same(a, b) {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
@@ -68,7 +68,6 @@ io.on('connection', (socket) => {
     text = String(text || '').trim().slice(0, 300);
     if (!text) return;
 
-    // ---------- COMMANDS ----------
     if (text.startsWith('/')) {
       const [cmd, ...rest] = text.split(' ');
       const arg = rest.join(' ').trim();
@@ -113,7 +112,6 @@ io.on('connection', (socket) => {
       return socket.emit('sys', 'Unknown command.');
     }
 
-    // ---------- NORMAL MESSAGE ----------
     if (mutedNames.has(me.name.toLowerCase()))
       return socket.emit('sys', 'You are muted.');
 
